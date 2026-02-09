@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Configuration</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Configuration</h1>
+
+
+
+<p>Before you can use egnyte to interact with Egnyte, you need to set up
+your credentials. This vignette walks through how to get an API key and
+configure it for use with egnyte. If you’re looking to understand the
+different authentication methods available, check out
+<code>vignette(&quot;authorization&quot;)</code> after you’ve finished here.</p>
+<div id="getting-an-api-key" class="section level2">
+<h2>Getting an API Key</h2>
+<p>First things first - you need an API key from Egnyte. The process for
+obtaining one depends on whether you’re an Egnyte administrator or a
+regular user.</p>
+<div id="if-youre-an-admin" class="section level3">
+<h3>If You’re an Admin</h3>
+<p>If you have admin access to your Egnyte account, you can generate an
+API key directly: 1. Log in to your Egnyte account 2. Navigate to
+<strong>Settings</strong> &gt; <strong>Security &amp;
+Authentication</strong> &gt; <strong>API Keys</strong> 3. Click
+<strong>Create New Key</strong> 4. Give the key a descriptive name
+(e.g., “R egnyte access”) 5. Copy the generated key - you won’t be able
+to see it again</p>
+</div>
+<div id="if-youre-not-an-admin" class="section level3">
+<h3>If You’re Not an Admin</h3>
+<p>If you don’t have admin access, you’ll need to request an API key
+from your Egnyte administrator. Send them a request explaining: - What
+you need the API key for (R-based file access) - What permissions you
+need (typically read/write access to specific folders)</p>
+<p>Alternatively, you can use OAuth authentication, which doesn’t
+require admin involvement. See <code>vignette(&quot;authorization&quot;)</code>
+for details on the OAuth options.</p>
+</div>
+</div>
+<div id="setting-up-your-credentials" class="section level2">
+<h2>Setting Up Your Credentials</h2>
+<p>Once you have your API key, you can configure egnyte using the
+<code>eg_auth()</code> function:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(egnyte)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">eg_auth</span>(</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>  <span class="at">domain =</span> <span class="st">&quot;your-company&quot;</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>  <span class="at">api_key =</span> <span class="st">&quot;your-api-key-here&quot;</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>)</span></code></pre></div>
+<p>The <code>domain</code> parameter is your Egnyte subdomain - the part
+that comes before <code>.egnyte.com</code> in your Egnyte URL. So if you
+access Egnyte at <code>https://acme-corp.egnyte.com</code>, your domain
+is <code>&quot;acme-corp&quot;</code>.</p>
+<p>After calling <code>eg_auth()</code>, you’re ready to use the file
+reading and writing functions.</p>
+</div>
+<div id="using-environment-variables" class="section level2">
+<h2>Using Environment Variables</h2>
+<p>Hardcoding credentials in your scripts is generally a bad idea.
+Anyone who sees your code also sees your API key. Instead, egnyte
+supports reading credentials from environment variables.</p>
+<p>Set these environment variables on your system: -
+<code>EGNYTE_DOMAIN</code>: Your Egnyte domain -
+<code>EGNYTE_API_KEY</code>: Your API key</p>
+<p>With these environment variables set, you don’t need to call
+<code>eg_auth()</code> at all. The package will automatically pick up
+the values from your environment when you use functions like
+<code>eg_read()</code> or <code>eg_write()</code>.</p>
+<div id="setting-environment-variables" class="section level3">
+<h3>Setting Environment Variables</h3>
+<p>How you set environment variables depends on your operating system
+and workflow.</p>
+<p><strong>In an .Renviron file (recommended for R users):</strong></p>
+<p>Create or edit a file called <code>.Renviron</code> in your home
+directory:</p>
+<pre><code>EGNYTE_DOMAIN=your-company
+EGNYTE_API_KEY=your-api-key-here</code></pre>
+<p>Restart R, and these variables will be available in every
+session.</p>
+<p><strong>On macOS/Linux (terminal):</strong></p>
+<p>Add to your <code>~/.bashrc</code>, <code>~/.zshrc</code>, or
+equivalent:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="bu">export</span> <span class="va">EGNYTE_DOMAIN</span><span class="op">=</span><span class="st">&quot;your-company&quot;</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="bu">export</span> <span class="va">EGNYTE_API_KEY</span><span class="op">=</span><span class="st">&quot;your-api-key-here&quot;</span></span></code></pre></div>
+<p><strong>On Windows (Command Prompt):</strong></p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode cmd"><code class="sourceCode dosbat"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>setx EGNYTE_DOMAIN <span class="st">&quot;your-company&quot;</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>setx EGNYTE_API_KEY <span class="st">&quot;your-api-key-here&quot;</span></span></code></pre></div>
+</div>
+</div>
+<div id="verifying-your-setup" class="section level2">
+<h2>Verifying Your Setup</h2>
+<p>After configuring your credentials, you can verify everything is
+working by trying to read a file you know exists:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Try reading a file from a known path</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">eg_read</span>(<span class="st">&quot;/Shared/some-folder/test-file.txt&quot;</span>, <span class="at">destfile =</span> <span class="st">&quot;test.txt&quot;</span>)</span></code></pre></div>
+<p>If you get an error about authentication, double-check that:</p>
+<ol style="list-style-type: decimal">
+<li>Your API key is correct (no extra spaces or characters)</li>
+<li>Your domain is correct (just the subdomain, not the full URL)</li>
+<li>Your API key has the necessary permissions for the folder you’re
+accessing</li>
+</ol>
+</div>
+<div id="a-note-on-security" class="section level2">
+<h2>A Note on Security</h2>
+<p>Your API key provides access to your Egnyte files. Treat it like a
+password:</p>
+<ul>
+<li>Never commit it to version control</li>
+<li>Don’t share it in Slack, email, or other communication channels</li>
+<li>Use environment variables or a secrets manager rather than
+hardcoding</li>
+<li>If you suspect your key has been compromised, revoke it immediately
+and generate a new one</li>
+</ul>
+<p>For team environments where you need more control over authentication
+and token management, consider using OAuth instead. See
+<code>vignette(&quot;authorization&quot;)</code> for details.</p>
+</div>
+<div id="next-steps" class="section level2">
+<h2>Next Steps</h2>
+<p>Now that you have your credentials configured, you can:</p>
+<ul>
+<li>Learn about the different authentication methods in
+<code>vignette(&quot;authorization&quot;)</code></li>
+<li>Start transferring files with
+<code>vignette(&quot;file-transfer&quot;)</code></li>
+<li>Read and write data files with
+<code>vignette(&quot;reading-writing&quot;)</code></li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

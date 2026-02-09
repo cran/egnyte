@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Authorization</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Authorization</h1>
+
+
+
+<p>egnyte supports multiple methods for authenticating with the Egnyte
+API. Which one you should use depends on your situation - whether you
+have admin access, whether you’re running scripts interactively or in
+automation, and what level of security you need.</p>
+<p>This vignette walks through each authentication method, explains when
+to use it, and shows you how to set it up.</p>
+<div id="overview-of-authentication-methods" class="section level2">
+<h2>Overview of Authentication Methods</h2>
+<p>egnyte supports three authentication approaches:</p>
+<table>
+<colgroup>
+<col width="16%" />
+<col width="20%" />
+<col width="32%" />
+<col width="32%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Best For</th>
+<th>Admin Required</th>
+<th>Refresh Tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>API Key</td>
+<td>Personal use, simple scripts</td>
+<td>Yes (to create key)</td>
+<td>N/A</td>
+</tr>
+<tr class="even">
+<td>OAuth Authorization Code</td>
+<td>Interactive use, team environments</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>OAuth Password</td>
+<td>Automation, service accounts</td>
+<td>No</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>Let’s look at each one in detail.</p>
+</div>
+<div id="api-key-authentication" class="section level2">
+<h2>API Key Authentication</h2>
+<p>This is the simplest approach. You get an API key from your Egnyte
+admin (or create one yourself if you are the admin), and use it
+directly.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(egnyte)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">eg_auth</span>(</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>  <span class="at">domain =</span> <span class="st">&quot;your-company&quot;</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>  <span class="at">api_key =</span> <span class="st">&quot;your-api-key&quot;</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>)</span></code></pre></div>
+<div id="when-to-use-it" class="section level3">
+<h3>When to Use It</h3>
+<ul>
+<li>You have admin access to create API keys, or can easily get one from
+your admin</li>
+<li>You’re writing scripts for personal use</li>
+<li>You want the simplest possible setup</li>
+</ul>
+</div>
+<div id="when-to-avoid-it" class="section level3">
+<h3>When to Avoid It</h3>
+<ul>
+<li>You’re building something that will be used by multiple people (each
+would need their own key)</li>
+<li>You don’t have admin access and can’t easily get a key</li>
+<li>You need more granular control over permissions</li>
+</ul>
+<p>For details on obtaining and configuring an API key, see
+<code>vignette(&quot;configuration&quot;)</code>.</p>
+</div>
+</div>
+<div id="oauth-2.0-authorization-code-flow" class="section level2">
+<h2>OAuth 2.0 Authorization Code Flow</h2>
+<p>This is the standard OAuth flow where users authenticate through
+their browser. It’s more complex to set up initially, but provides a
+better experience for multi-user scenarios.</p>
+<div id="initial-setup" class="section level3">
+<h3>Initial Setup</h3>
+<p>Before you can use OAuth, you need to register an application with
+Egnyte:</p>
+<ol style="list-style-type: decimal">
+<li>Go to <a href="https://developers.egnyte.com">https://developers.egnyte.com</a>
+and sign in</li>
+<li>Create a new application</li>
+<li>Note your <strong>Client ID</strong> and <strong>Client
+Secret</strong></li>
+<li>Set your redirect URI (default:
+<code>https://localhost/callback</code>)</li>
+</ol>
+<p>Then configure egnyte with your application credentials:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(egnyte)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">eg_oauth_app</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">domain =</span> <span class="st">&quot;your-company&quot;</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  <span class="at">client_id =</span> <span class="st">&quot;your-client-id&quot;</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="at">client_secret =</span> <span class="st">&quot;your-client-secret&quot;</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>)</span></code></pre></div>
+</div>
+<div id="authorizing" class="section level3">
+<h3>Authorizing</h3>
+<p>Once your app is configured, initiate the authorization flow:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">eg_oauth_authorize</span>()</span></code></pre></div>
+<p>This will: 1. Open your default browser to the Egnyte login page 2.
+Prompt you to log in and approve the application 3. Redirect you to a
+page with an authorization code 4. Ask you to paste that code back into
+R</p>
+<p>After you paste the code, egnyte exchanges it for access tokens and
+stores them for future use.</p>
+</div>
+<div id="token-refresh" class="section level3">
+<h3>Token Refresh</h3>
+<p>Access tokens expire after 30 days. When they do, egnyte will
+automatically refresh them using the stored refresh token - no user
+interaction required.</p>
+<p>If you need to manually refresh:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">eg_oauth_refresh</span>()</span></code></pre></div>
+</div>
+<div id="when-to-use-it-1" class="section level3">
+<h3>When to Use It</h3>
+<ul>
+<li>You’re building something for a team where each person authenticates
+with their own account</li>
+<li>You don’t have access to API keys</li>
+<li>You want automatic token refresh</li>
+<li>You need the security benefits of OAuth (tokens can be revoked,
+scoped permissions, etc.)</li>
+</ul>
+</div>
+<div id="when-to-avoid-it-1" class="section level3">
+<h3>When to Avoid It</h3>
+<ul>
+<li>You need fully automated scripts with no user interaction</li>
+<li>You’re doing something quick and simple where API keys would
+suffice</li>
+</ul>
+</div>
+</div>
+<div id="oauth-2.0-resource-owner-password-flow" class="section level2">
+<h2>OAuth 2.0 Resource Owner Password Flow</h2>
+<p>This flow lets you authenticate directly with a username and
+password, without browser interaction. It’s useful for automation
+scenarios where you can’t have a human in the loop.</p>
+<div id="setup" class="section level3">
+<h3>Setup</h3>
+<p>First, configure your OAuth application (same as above):</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">library</span>(egnyte)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="fu">eg_oauth_app</span>(</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">domain =</span> <span class="st">&quot;your-company&quot;</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">client_id =</span> <span class="st">&quot;your-client-id&quot;</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="at">client_secret =</span> <span class="st">&quot;your-client-secret&quot;</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>)</span></code></pre></div>
+<p>Then authenticate with username and password:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">eg_oauth_password</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="at">username =</span> <span class="st">&quot;your-username&quot;</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="at">password =</span> <span class="st">&quot;your-password&quot;</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>)</span></code></pre></div>
+</div>
+<div id="using-environment-variables" class="section level3">
+<h3>Using Environment Variables</h3>
+<p>You probably don’t want passwords in your scripts. egnyte can read
+credentials from environment variables:</p>
+<ul>
+<li><code>EGNYTE_USERNAME</code>: Your Egnyte username</li>
+<li><code>EGNYTE_PASSWORD</code>: Your Egnyte password</li>
+</ul>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># With environment variables set, just call:</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">eg_oauth_password</span>()</span></code></pre></div>
+<p>If you’re running interactively and the environment variables aren’t
+set, egnyte will prompt you to enter your credentials.</p>
+</div>
+<div id="important-limitations" class="section level3">
+<h3>Important Limitations</h3>
+<p>The password flow has some limitations compared to the authorization
+code flow:</p>
+<ol style="list-style-type: decimal">
+<li><strong>No refresh tokens</strong>: When the access token expires,
+you need to re-authenticate with username and password</li>
+<li><strong>Password exposure risk</strong>: Your password is sent to
+the server (over HTTPS, but still)</li>
+<li><strong>May not work with SSO</strong>: If your organization uses
+single sign-on, this flow might not be available</li>
+</ol>
+</div>
+<div id="when-to-use-it-2" class="section level3">
+<h3>When to Use It</h3>
+<ul>
+<li>You need automated scripts that run without user interaction</li>
+<li>You’re using a service account specifically for API access</li>
+<li>The authorization code flow isn’t practical for your use case</li>
+</ul>
+</div>
+<div id="when-to-avoid-it-2" class="section level3">
+<h3>When to Avoid It</h3>
+<ul>
+<li>You’re running interactive sessions where browser auth is fine</li>
+<li>Your organization uses SSO</li>
+<li>You’re uncomfortable with password-based authentication</li>
+</ul>
+</div>
+</div>
+<div id="choosing-the-right-method" class="section level2">
+<h2>Choosing the Right Method</h2>
+<p>Here’s a decision tree:</p>
+<p><strong>Do you have an API key or can easily get one?</strong> - Yes
+→ Use <code>eg_auth()</code> with your API key. Simple and
+effective.</p>
+<p><strong>Do you need automated, unattended execution?</strong> - Yes →
+Use <code>eg_oauth_password()</code>. Set credentials in environment
+variables.</p>
+<p><strong>Are you building for multiple users or want OAuth
+benefits?</strong> - Yes → Use <code>eg_oauth_authorize()</code>. More
+setup, but better for teams.</p>
+</div>
+<div id="how-authentication-state-is-stored" class="section level2">
+<h2>How Authentication State is Stored</h2>
+<p>Regardless of which method you use, egnyte stores your authentication
+state in R options for the duration of your session:</p>
+<ul>
+<li><code>egnyte.domain</code>: Your Egnyte domain</li>
+<li><code>egnyte.api_key</code>: Your API key (if using API key
+auth)</li>
+<li><code>egnyte.access_token</code>: Your OAuth access token (if using
+OAuth)</li>
+<li><code>egnyte.refresh_token</code>: Your OAuth refresh token (if
+available)</li>
+<li><code>egnyte.token_expiry</code>: When your OAuth token expires</li>
+</ul>
+<p>These are cleared when your R session ends. If you want persistent
+authentication across sessions, use environment variables for your
+credentials.</p>
+</div>
+<div id="token-expiration" class="section level2">
+<h2>Token Expiration</h2>
+<p>A quick note on token lifetimes:</p>
+<ul>
+<li><strong>API Keys</strong>: Don’t expire unless revoked by an
+admin</li>
+<li><strong>OAuth Access Tokens</strong>: Expire after 30 days</li>
+<li><strong>OAuth Refresh Tokens</strong>: Long-lived, used to get new
+access tokens</li>
+</ul>
+<p>egnyte handles token refresh automatically when using the
+authorization code flow. If you’re using the password flow and your
+token expires, you’ll need to call <code>eg_oauth_password()</code>
+again.</p>
+</div>
+<div id="troubleshooting" class="section level2">
+<h2>Troubleshooting</h2>
+<p><strong>“Invalid API key” error</strong></p>
+<ul>
+<li>Double-check your API key for typos or extra whitespace</li>
+<li>Verify the key hasn’t been revoked</li>
+<li>Make sure you’re using the correct domain</li>
+</ul>
+<p><strong>“Access denied” error</strong></p>
+<ul>
+<li>Your API key or token might not have permissions for the folder
+you’re accessing</li>
+<li>Check with your Egnyte admin about permissions</li>
+</ul>
+<p><strong>Browser doesn’t open during OAuth</strong></p>
+<ul>
+<li>Make sure you’re running R interactively</li>
+<li>Try copying the URL from the console and opening it manually</li>
+</ul>
+<p><strong>“Token expired” and refresh fails</strong></p>
+<ul>
+<li>Your refresh token might have been revoked</li>
+<li>Run <code>eg_oauth_authorize()</code> again to get new tokens</li>
+</ul>
+</div>
+<div id="next-steps" class="section level2">
+<h2>Next Steps</h2>
+<p>Now that you understand the authentication options:</p>
+<ul>
+<li>Start transferring files with
+<code>vignette(&quot;file-transfer&quot;)</code></li>
+<li>Read and write data files with
+<code>vignette(&quot;reading-writing&quot;)</code></li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
